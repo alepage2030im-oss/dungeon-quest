@@ -144,6 +144,24 @@ void formacion_imprimir_reversa(const Formacion *f)
     printf("%s\n", f->ultimo ? "" : "(vacia)");
 }
 
+/* en formacion.c */
+static void rec(const Miembro *m, const Miembro *primero)
+{
+    if (m == NULL) {
+        return;                      /* caso base: se acabo la fila */
+    }
+    rec(m->sig, primero);            /* primero baja hasta el final... */
+    printf("%s%s", m->nombre,        /* ...e imprime al VOLVER */
+           m != primero ? " <-> " : "");
+}
+
+void formacion_imprimir_reversa_rec(const Formacion *f)
+{
+    printf("  Atras -> adelante (rec): ");
+    rec(f->primero, f->primero);
+    printf("%s\n", f->primero ? "" : "(vacia)");
+}
+
 void formacion_liberar(Formacion *f)
 {
     Miembro *m = f->primero;

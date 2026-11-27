@@ -36,6 +36,7 @@ static void ver_mochila(void);
 static void explorar_dungeon(void);
 static void ver_herreria(void);
 static void ver_formacion(void);
+void formacion_imprimir_reversa_rec(const Formacion *f);
 
 int main(void)
 {
@@ -205,6 +206,7 @@ static void ver_formacion(void)
     formacion_eliminar(&f, "Beto");
     formacion_imprimir(&f);
     formacion_imprimir_reversa(&f);
+    formacion_imprimir_reversa_rec(&f);
 
     formacion_liberar(&f);
 }

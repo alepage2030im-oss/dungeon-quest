@@ -58,18 +58,31 @@ int formacion_insertar_final(Formacion *f, const char *nombre)
      *     y su pareja (f->ultimo->sig = m), y m pasa a ser el ultimo
      *   - cantidad++ y return 1
      */
-    (void) f;
-    (void) nombre;
-    (void) nuevo_miembro;          /* borra esta linea cuando lo uses */
-    return 0;
+    Miembro *m = nuevo_miembro(nombre);
+    if (m == NULL) {
+        return 0;
+    }
+    if (f->ultimo == NULL) {        /* formacion vacia: primero Y ultimo */
+        f->primero = m;
+        f->ultimo = m;
+    } else {                        /* va detras del ultimo actual */
+        m->ant = f->ultimo;         /* enlace y...                 */
+        f->ultimo->sig = m;         /* ...su pareja                */
+        f->ultimo = m;
+    }
+    f->cantidad++;
+    return 1;
 }
 
 int formacion_contiene(const Formacion *f, const char *nombre)
 {
     /* TODO (Lab 09): recorre de primero a ultimo con un for, igual que
      * formacion_imprimir, y compara con strcmp(m->nombre, nombre) == 0. */
-    (void) f;
-    (void) nombre;
+    for (const Miembro *m = f->primero; m != NULL; m = m->sig) {
+        if (strcmp(m->nombre, nombre) == 0) {
+            return 1;
+        }
+    }
     return 0;
 }
 
@@ -89,9 +102,28 @@ int formacion_eliminar(Formacion *f, const char *nombre)
      *
      * 3. free(m), cantidad-- y return 1.
      */
-    (void) f;
-    (void) nombre;
-    return 0;
+    Miembro *m = f->primero;
+    while (m != NULL && strcmp(m->nombre, nombre) != 0) {
+        m = m->sig;
+    }
+    if (m == NULL) {                /* no estaba: no se toca nada */
+        return 0;
+    }
+
+    if (m->ant != NULL) {
+        m->ant->sig = m->sig;       /* el de adelante salta a m */
+    } else {
+        f->primero = m->sig;        /* m era el primero */
+    }
+    if (m->sig != NULL) {
+        m->sig->ant = m->ant;       /* el de atras salta a m */
+    } else {
+        f->ultimo = m->ant;         /* m era el ultimo */
+    }
+
+    free(m);
+    f->cantidad--;
+    return 1;
 }
 
 void formacion_imprimir(const Formacion *f)

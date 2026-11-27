@@ -37,9 +37,23 @@ int herreria_encolar(Herreria *h, const char *item)
      *
      * 4. h->cantidad++ y return 1.
      */
-    (void) h;
-    (void) item;
-    return 0;
+    Pedido *nuevo = malloc(sizeof(Pedido));
+    if (nuevo == NULL) {
+        return 0;
+    }
+    strncpy(nuevo->item, item, LARGO_PEDIDO - 1);
+    nuevo->item[LARGO_PEDIDO - 1] = '\0';
+    nuevo->sig = NULL;
+
+    if (h->tail == NULL) {          /* cola vacia: el nuevo es head Y tail */
+        h->head = nuevo;
+        h->tail = nuevo;
+    } else {                        /* el viejo ultimo apunta al nuevo */
+        h->tail->sig = nuevo;
+        h->tail = nuevo;
+    }
+    h->cantidad++;
+    return 1;
 }
 
 int herreria_atender(Herreria *h, char *destino)
@@ -58,9 +72,20 @@ int herreria_atender(Herreria *h, char *destino)
      *
      * 4. free(viejo), h->cantidad-- y return 1.
      */
-    (void) h;
-    (void) destino;
-    return 0;
+    if (h->head == NULL) {
+        return 0;
+    }
+    Pedido *viejo = h->head;
+    strncpy(destino, viejo->item, LARGO_PEDIDO - 1);
+    destino[LARGO_PEDIDO - 1] = '\0';
+
+    h->head = viejo->sig;
+    if (h->head == NULL) {          /* la cola quedo vacia: tail tambien */
+        h->tail = NULL;
+    }
+    free(viejo);
+    h->cantidad--;
+    return 1;
 }
 
 void herreria_imprimir(const Herreria *h)
@@ -91,5 +116,11 @@ void herreria_liberar(Herreria *h)
      *
      * Al final deja la cola vacia: herreria_iniciar(h);
      */
-    (void) h;
+    Pedido *p = h->head;
+    while (p != NULL) {
+        Pedido *sig = p->sig;       /* se guarda ANTES del free */
+        free(p);
+        p = sig;
+    }
+    herreria_iniciar(h);
 }

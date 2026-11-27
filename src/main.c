@@ -24,6 +24,8 @@
 #include "inventario.h"
 #include "bestiario.h"
 #include "combate.h"
+#include "herreria.h"
+#include "formacion.h"
 
 /* Prototipos: C lee de arriba a abajo. Si main() llama a una funcion que
  * esta escrita mas abajo, hay que anunciarla aqui o el compilador dice
@@ -32,6 +34,8 @@ static void mostrar_menu(void);
 static void ver_hechizos(void);
 static void ver_mochila(void);
 static void explorar_dungeon(void);
+static void ver_herreria(void);
+static void ver_formacion(void);
 
 int main(void)
 {
@@ -63,6 +67,14 @@ int main(void)
                 explorar_dungeon();
                 pausa();
                 break;
+            case 6:
+                ver_herreria();
+                pausa();
+                break;
+            case 7:
+                ver_formacion();
+                pausa();
+                break;
             case 0:
                 printf("\n  Hasta la proxima, aventurero.\n\n");
                 break;
@@ -86,6 +98,8 @@ static void mostrar_menu(void)
     printf("   3) La puerta del guardian\n");
     printf("   4) Mochila\n");
     printf("   5) Explorar el dungeon\n");
+    printf("   6) La herreria\n");
+    printf("   7) La formacion\n");
     printf("   0) Salir\n\n");
 }
 
@@ -117,6 +131,7 @@ static void ver_mochila(void)
     inventario_imprimir( mochila , n );
     inventario_liberar( mochila , n);
 }
+
 static void explorar_dungeon(void)
 {
     NodoEnemigo *bestiario = NULL;
@@ -145,4 +160,51 @@ static void explorar_dungeon(void)
     bestiario_imprimir(bestiario);
 
     bestiario_liberar(bestiario);
+}
+
+static void ver_herreria(void)
+{
+    Herreria h;
+    char atendido[LARGO_PEDIDO];
+
+    herreria_iniciar(&h);
+
+    printf("\n  --- La herreria ---\n\n");
+    herreria_encolar(&h, "Espada");
+    herreria_encolar(&h, "Escudo");
+    herreria_encolar(&h, "Casco");
+
+    printf("  Pedidos en la fila:\n");
+    herreria_imprimir(&h);
+
+    if (herreria_atender(&h, atendido)) {
+        printf("\n  El herrero atiende: %s\n", atendido);
+    }
+    printf("\n  Quedan:\n");
+    herreria_imprimir(&h);
+
+    herreria_liberar(&h);
+}
+
+static void ver_formacion(void)
+{
+    Formacion f;
+
+    formacion_iniciar(&f);
+
+    printf("\n  --- La formacion ---\n\n");
+    formacion_insertar_final(&f, "Ana");
+    formacion_insertar_final(&f, "Beto");
+    formacion_insertar_final(&f, "Caro");
+    formacion_insertar_inicio(&f, "Zoe");
+
+    formacion_imprimir(&f);
+    formacion_imprimir_reversa(&f);
+
+    printf("\n  Beto se va de la fila...\n");
+    formacion_eliminar(&f, "Beto");
+    formacion_imprimir(&f);
+    formacion_imprimir_reversa(&f);
+
+    formacion_liberar(&f);
 }

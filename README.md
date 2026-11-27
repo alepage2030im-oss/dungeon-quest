@@ -239,3 +239,29 @@ Resultado: Lab 08 (bestiario y combate): 20 de 20 pruebas pasan.
 
 ### ¿Por qué el bestiario recibe `&cabeza` (`NodoEnemigo **`) y no `cabeza`?
 A veces las funciones cambian la cabeza de la lista: bestiario_agregar cuando la lista está vacía, bestiario_insertar cuando se inserta en la posición 0, y bestiario_purgar cuando el primer enemigo está derrotado. La cabeza es la variable bestiario de main. En C los argumentos se pasan por copia: si recibiera NodoEnemigo *cabeza, modificaría una copia local del puntero, y la variable de main seguiría apuntando al nodo viejo, a NULL o a un nodo ya liberado. Con NodoEnemigo **cabeza recibe la dirección de esa variable y puede escribir en *cabeza (por ejemplo *cabeza = nuevo;), cambiando la de main.
+
+## Lab 09 — La Herrería y la Formación
+
+### Qué se implementó
+- **Cola (`herreria.c`):** pedidos al herrero en orden de llegada (FIFO), con punteros
+  `head` y `tail`. Funciones: `herreria_encolar` (entra por el `tail`), `herreria_atender`
+  (sale por el `head`) y `herreria_liberar`. Encolar y atender son O(1) porque no hay que recorrer nada.
+- **Lista doble (`formacion.c`):** el orden de marcha del grupo, donde cada miembro apunta al de
+  adelante (`ant`) y al de atrás (`sig`). Funciones: `formacion_insertar_final`,
+  `formacion_contiene` y `formacion_eliminar` (que maneja los 4 casos: en medio, el primero,
+  el último y el único).
+- **Menú (`main.c`):** opción **6 · La herrería** y opción **7 · La formación**.
+- **Bono:** `formacion_imprimir_reversa_rec` imprime la formación al revés usando solo
+  recursión, sin usar `ant`. Se llama desde la opción 7.
+
+### Cómo se probó
+- `compilar.bat` compila sin warnings.
+- `probar.bat` da **24 de 24** en las pruebas del Lab 09
+
+### Pregunta: ¿qué pasa si `atender` no actualiza `tail` cuando sale el último pedido?
+Cuando sale el último pedido, `head` queda en `NULL`, pero `tail` sigue apuntando al nodo que
+ya se liberó (un puntero colgante). Si después se encola un pedido nuevo, `encolar` ve que
+`tail != NULL`, cree que la cola no está vacía y hace `h->tail->sig = nuevo`, es decir,
+escribe dentro de memoria liberada. Además, `head` sigue en `NULL`, así que el pedido nuevo
+nunca se alcanza desde el inicio: la cola parece vacía aunque tenga datos. La solución es
+poner `tail = NULL` cuando `head` queda en `NULL`.

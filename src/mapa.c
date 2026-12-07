@@ -71,19 +71,26 @@ char mapa_celda(char mapa[MAPA_FILAS][MAPA_COLS], int fila, int col)
      *        *(mapa + fila) + col  apunta a la casilla 'col' de esa fila
      *    y el * de afuera lee lo que hay ahi.
      */
-    (void) mapa;
-    (void) fila;
-    (void) col;
-    return '\0';
+    if (fila < 0 || fila >= MAPA_FILAS || col < 0 || col >= MAPA_COLS) {
+        return '\0';
+    }
+    return *(*(mapa + fila) + col);
 }
 
 int mapa_contar(char mapa[MAPA_FILAS][MAPA_COLS], char simbolo)
 {
     /* TODO (Lab 10): dos for anidados (filas y columnas). Por cada casilla,
      * si mapa_celda(mapa, i, j) == simbolo, suma 1. Devuelve la cuenta. */
-    (void) mapa;
-    (void) simbolo;
-    return 0;
+    int cuenta = 0;
+    for (int i = 0; i < MAPA_FILAS; i++) {
+        for (int j = 0; j < MAPA_COLS; j++) {
+            /* Se usa mapa_celda (como pide el enunciado) y no mapa[i][j]. */
+            if (mapa_celda(mapa, i, j) == simbolo) {
+                cuenta++;
+            }
+        }
+    }
+    return cuenta;
 }
 
 void matriz_imprimir(int M[][MAT_MAX], int filas, int cols)
@@ -117,12 +124,25 @@ int matriz_multiplicar(int A[][MAT_MAX], int filas_a, int cols_a,
      *
      * 3. return 1.
      */
-    (void) A;
-    (void) filas_a;
-    (void) cols_a;
-    (void) B;
-    (void) filas_b;
-    (void) cols_b;
-    (void) C;
-    return 0;
+    if (cols_a != filas_b) {
+        return 0;
+    }
+    if (filas_a < 1 || filas_a > MAT_MAX ||
+        cols_a  < 1 || cols_a  > MAT_MAX ||
+        filas_b < 1 || filas_b > MAT_MAX ||
+        cols_b  < 1 || cols_b  > MAT_MAX) {
+        return 0;
+    }
+
+    for (int i = 0; i < filas_a; i++) {
+        for (int j = 0; j < cols_b; j++) {
+            /* C puede traer basura: hay que empezar la suma desde cero. */
+            C[i][j] = 0;
+            for (int k = 0; k < cols_a; k++) {
+                C[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+
+    return 1;
 }

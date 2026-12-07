@@ -26,6 +26,7 @@
 #include "combate.h"
 #include "herreria.h"
 #include "formacion.h"
+#include "mapa.h"
 
 /* Prototipos: C lee de arriba a abajo. Si main() llama a una funcion que
  * esta escrita mas abajo, hay que anunciarla aqui o el compilador dice
@@ -37,6 +38,7 @@ static void explorar_dungeon(void);
 static void ver_herreria(void);
 static void ver_formacion(void);
 void formacion_imprimir_reversa_rec(const Formacion *f);
+static void ver_mapa(void);
 
 int main(void)
 {
@@ -76,6 +78,10 @@ int main(void)
                 ver_formacion();
                 pausa();
                 break;
+            case 8:
+            ver_mapa();
+                pausa();
+                break;
             case 0:
                 printf("\n  Hasta la proxima, aventurero.\n\n");
                 break;
@@ -101,6 +107,7 @@ static void mostrar_menu(void)
     printf("   5) Explorar el dungeon\n");
     printf("   6) La herreria\n");
     printf("   7) La formacion\n");
+    printf("   8) El mapa del cartografo\n");
     printf("   0) Salir\n\n");
 }
 
@@ -209,4 +216,45 @@ static void ver_formacion(void)
     formacion_imprimir_reversa_rec(&f);
 
     formacion_liberar(&f);
+}
+
+static void ver_mapa(void)
+{
+    /* La matriz vive en la pila: 8 x 12 = 96 char seguidos, sin malloc. */
+    char mapa[MAPA_FILAS][MAPA_COLS];
+
+    mapa_cargar(mapa);
+    printf("\n  --- El mapa del cartografo ---\n\n");
+    mapa_imprimir(mapa);
+
+    printf("\n  Enemigos: %d   Tesoros: %d\n",
+           mapa_contar(mapa, 'E'), mapa_contar(mapa, 'T'));
+
+    printf("\n  --- La matriz en memoria ---\n\n");
+    mapa_imprimir_memoria(mapa);
+
+    /* La tabla de dano: heroes x atributos  por  atributos x enemigos.
+     * Se declaran de MAT_MAX x MAT_MAX y se usa la esquina 3 x 3. */
+    int heroes_atributos[MAT_MAX][MAT_MAX] = {
+        /* fuerza magia destreza */
+        { 8, 1, 3 },   /* Guerrera */
+        { 2, 9, 2 },   /* Mago     */
+        { 3, 2, 7 },   /* Arquero  */
+    };
+    int atributos_enemigos[MAT_MAX][MAT_MAX] = {
+        /* Goblin Orco Dragon */
+        { 2, 1, 1 },   /* fuerza   */
+        { 1, 2, 3 },   /* magia    */
+        { 3, 1, 1 },   /* destreza */
+    };
+    int dano[MAT_MAX][MAT_MAX];
+
+    printf("\n  --- La tabla de dano ---\n");
+    printf("  (filas: Guerrera, Mago, Arquero / columnas: Goblin, Orco, Dragon)\n\n");
+    if (matriz_multiplicar(heroes_atributos, 3, 3,
+                           atributos_enemigos, 3, 3, dano)) {
+        matriz_imprimir(dano, 3, 3);
+    } else {
+        printf("  No se pudo multiplicar las matrices.\n");
+    }
 }

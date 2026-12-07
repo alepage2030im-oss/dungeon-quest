@@ -44,14 +44,22 @@ int fractal_rama(FILE *svg, double x, double y, double direccion,
      *
      * 4. Devuelve 1 (tu rama) + lo que devolvio cada hija.
      */
-    (void) svg;
-    (void) x;
-    (void) y;
-    (void) direccion;
-    (void) largo;
-    (void) profundidad;
-    (void) a;
+    if (profundidad <= 0) {
     return 0;
+    }
+
+    double rad = direccion * M_PI / 180.0;
+    double x2 = x + largo * cos(rad);
+    double y2 = y - largo * sin(rad);
+    fractal_linea(svg, x, y, x2, y2, profundidad);
+
+    int lineas = 1;   /* mi propia rama */
+    lineas += fractal_rama(svg, x2, y2, direccion + a->angulo,
+                           largo * a->factor, profundidad - 1, a);
+    lineas += fractal_rama(svg, x2, y2, direccion - a->angulo,
+                           largo * a->factor, profundidad - 1, a);
+    
+    return lineas;
 }
 
 int fractal_svg(const char *ruta, Arbol a)

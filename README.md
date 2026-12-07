@@ -265,3 +265,16 @@ ya se liberó (un puntero colgante). Si después se encola un pedido nuevo, `enc
 escribe dentro de memoria liberada. Además, `head` sigue en `NULL`, así que el pedido nuevo
 nunca se alcanza desde el inicio: la cola parece vacía aunque tenga datos. La solución es
 poner `tail = NULL` cuando `head` queda en `NULL`.
+
+## Lab 10
+ 
+**El cartógrafo.** Implementé `mapa_celda` y `mapa_contar` (el mapa de 8×12) y
+`matriz_multiplicar` (la tabla de daño héroes × atributos por atributos × enemigos), y agregué la
+opción 8 al menú. `probar.bat` da 22 de 22 en el Lab 10 y `compilar.bat` no muestra warnings.
+ 
+**¿Cuántos bytes hay entre `mapa[0][11]` y `mapa[1][0]`, y por qué?**
+Las dos casillas están pegadas: sus direcciones difieren en **1 byte** (la tabla de la opción 8 las
+muestra en las casillas 11 y 12) y no hay nada entre ellas. Una matriz en C se guarda *row-major*,
+es decir, en una sola fila de memoria donde la fila 1 empieza justo donde termina la fila 0, sin
+relleno ni `'\0'`. Por eso `mapa[i][j]` está en la casilla `i * 12 + j`, y `mapa[1][0]` es la
+casilla `1 * 12 + 0 = 12`, la siguiente a `mapa[0][11]`.

@@ -18,9 +18,13 @@ int cronica_escribir(const char *ruta, const char *evento)
      * 3. Escribe el evento y un salto de linea:  fprintf(f, "%s\n", evento);
      * 4. fclose(f) y return 1.
      */
-    (void) ruta;
-    (void) evento;
-    return 0;
+    FILE *f = fopen(ruta, "a");
+    if (f == NULL) {
+        return 0;
+    }
+    fprintf(f, "%s\n", evento);
+    fclose(f);
+    return 1;
 }
 
 int cronica_contar(const char *ruta)
@@ -33,8 +37,17 @@ int cronica_contar(const char *ruta)
      *        while (fgets(linea, sizeof(linea), f) != NULL) { ... }
      * 3. fclose(f) y devuelve la cuenta.
      */
-    (void) ruta;
-    return -1;
+    FILE *f = fopen(ruta, "r");
+    if (f == NULL) {
+        return -1;
+    }
+    char linea[CRONICA_LARGO];
+    int cuenta = 0;
+    while (fgets(linea, sizeof(linea), f) != NULL) {
+        cuenta++;
+    }
+    fclose(f);
+    return cuenta;
 }
 
 void cronica_mostrar(const char *ruta, int n)
